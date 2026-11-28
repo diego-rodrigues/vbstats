@@ -86,13 +86,13 @@ function reportHTML(){
  if(!ks.length)return back+'<p class="mu">Nenhum set salvo ainda.</p>';
  ks.forEach(k=>{const o=sets[k],ini=o.init||setup;[...ini.starters,...ini.bench].forEach(q=>{if(q.n!==''&&!info[+q.n])info[+q.n]={name:q.name,pos:q.pos}});sm[k]=stat(o.codes);ln[k]=lineup(o.codes,ini)});
  const nums=[...new Set(ks.flatMap(k=>Object.keys(sm[k]).concat(Object.keys(ln[k])).map(Number)))].sort((a,b)=>a-b);
- const H2=['Tot','W-L','Tot','Err','Ace','Tot','Err','Pos%','Exc%','Tot','Err','Pts','Pts%','Efic%','Pts','Tot','Err','Efic%'];
+ const H2=['Tot','W-L','Tot','Err','Ace','Tot','Err','Pos%','Exc%','Tot','Err','Pts','Pts%','Efic%','Pts','Tot','Err','Efic%','Tot'];
  const sg=v=>v>0?'+'+v:v,pc=(a,b)=>b?Math.round(a*100/b)+'%':'.',c=v=>v||'.',g=(t,n)=>`<th class="bl" colspan="${n}">${t}</th>`;
- const cl=o=>[c(o.pt),sg(o.pt-o.e),c(o.s),c(o.se),c(o.sa),c(o.r),c(o.re),pc(o.rp+o.rb,o.r),pc(o.rp,o.r),c(o.a),c(o.ae),c(o.ap),pc(o.ap,o.a),pc(o.ap-o.ae,o.a),c(o.b),c(o.lv),c(o.le),pc(o.lp-o.le,o.lv)];
+ const cl=o=>[c(o.pt),sg(o.pt-o.e),c(o.s),c(o.se),c(o.sa),c(o.r),c(o.re),pc(o.rp+o.rb,o.r),pc(o.rp,o.r),c(o.a),c(o.ae),c(o.ap),pc(o.ap,o.a),pc(o.ap-o.ae,o.a),c(o.b),c(o.lv),c(o.le),pc(o.lp-o.le,o.lv),c(o.d)];
  const tr=(l,cs,bs)=>`<tr><td class="l">${l}</td>${cs.map((x,i)=>`<td${bs.has(i)?' class="bl"':''}>${x}</td>`).join('')}</tr>`;
- function tbl(ti,list,wp){const T=Z(),o0=wp?ks.length:0,bs=new Set([...(wp?[0]:[]),o0,o0+2,o0+5,o0+9,o0+14,o0+15]);
+ function tbl(ti,list,wp){const T=Z(),o0=wp?ks.length:0,bs=new Set([...(wp?[0]:[]),o0,o0+2,o0+5,o0+9,o0+14,o0+15,o0+18]);
   const rows=list.map(([n,o,ps])=>{add(T,o);const i=info[n]||{};return tr(`${n} ${esc(i.name||'')}${i.pos=='libero'?' (L)':''}`,[...ps,...cl(o)],bs)}).join('');
-  return `<h3>${ti}</h3><div class="rt"><table><tr><th rowspan="2">${team}</th>${wp?g('Set',ks.length):''}${g('Pontos',2)}${g('Saque',3)}${g('Recepção',4)}${g('Ataque',5)}${g('Bloq',1)}${g('Levant.',3)}</tr><tr>${(wp?ks:[]).concat(H2).map((x,i)=>`<th${bs.has(i)?' class="bl"':''}>${x}</th>`).join('')}</tr>${rows}${tr('<b>Total equipe</b>',[...(wp?ks.map(()=>''):[]),...cl(T)],bs)}</table></div>`}
+  return `<h3>${ti}</h3><div class="rt"><table><tr><th rowspan="2">${team}</th>${wp?g('Set',ks.length):''}${g('Pontos',2)}${g('Saque',3)}${g('Recepção',4)}${g('Ataque',5)}${g('Bloq',1)}${g('Levant.',3)}${g('Defesa',1)}</tr><tr>${(wp?ks:[]).concat(H2).map((x,i)=>`<th${bs.has(i)?' class="bl"':''}>${x}</th>`).join('')}</tr>${rows}${tr('<b>Total equipe</b>',[...(wp?ks.map(()=>''):[]),...cl(T)],bs)}</table></div>`}
  const ws=ks.filter(k=>sets[k].us>sets[k].them).length,opp=esc(sets[ks[0]].opp||setup.opp||'Adversário'),team=esc(sets[ks[0]].team||'MBB');
  const head=`<div class="card"><h3>Resultado · ${sets[ks[0]].date||new Date().toLocaleDateString('pt-BR')}</h3><div class="r"><b style="flex:1">${team}</b><b>${ws}</b></div><div class="r"><b style="flex:1">${opp}</b><b>${ks.length-ws}</b></div>${ks.map(k=>`<div class="r"><span>Set ${k}</span><b style="flex:1;text-align:right">${sets[k].us} - ${sets[k].them}</b></div>`).join('')}</div>`;
  function mvp(){
