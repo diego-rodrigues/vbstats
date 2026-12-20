@@ -96,6 +96,14 @@ function reportHTML(){
   return `<h3>${ti}</h3><div class="rt"><table><tr><th rowspan="2">${team}</th>${wp?g('Set',ks.length):''}${g('Pontos',2)}${g('Saque',3)}${g('Recepção',4)}${g('Ataque',5)}${g('Bloq',1)}${g('Levant.',3)}${g('Defesa',1)}</tr><tr>${(wp?ks:[]).concat(H2).map((x,i)=>`<th${bs.has(i)?' class="bl"':''}>${x}</th>`).join('')}</tr>${rows}${tr('<b>Total equipe</b>',[...(wp?ks.map(()=>''):[]),...cl(T)],bs)}</table></div>`}
  const ws=ks.filter(k=>sets[k].us>sets[k].them).length,opp=esc(sets[ks[0]].opp||setup.opp||'Adversário'),team=esc(sets[ks[0]].team||'MBB');
  const head=`<div class="card"><h3>Resultado · ${sets[ks[0]].date||new Date().toLocaleDateString('pt-BR')}</h3><div class="r"><b style="flex:1">${team}</b><b>${ws}</b></div><div class="r"><b style="flex:1">${opp}</b><b>${ks.length-ws}</b></div>${ks.map(k=>`<div class="r"><span>Set ${k}</span><b style="flex:1;text-align:right">${sets[k].us} - ${sets[k].them}</b></div>`).join('')}</div>`;
+ function resumo(){
+  const col=k=>{const o=Z();Object.values(sm[k]).forEach(x=>add(o,x));return {o,oe:sets[k].codes.split(/\s+/).filter(t=>t=='-').length,pts:sets[k].us}};
+  const cs=ks.map(col),T={o:Z(),oe:0,pts:0};cs.forEach(c=>{add(T.o,c.o);T.oe+=c.oe;T.pts+=c.pts});
+  const C=[T,...cs];
+  const R=[['Pontos totais',c=>c.pts],['Pontos de ataque',c=>c.o.ap],['Pontos de bloqueio',c=>c.o.b],['Aces',c=>c.o.sa],['Pontos em erros do adversário',c=>c.oe],
+   ['Recepção excelente',c=>pc(c.o.rp,c.o.r)],['Eficiência do ataque',c=>pc(c.o.ap-c.o.ae,c.o.a)],['Eficiência do levantamento',c=>pc(c.o.lp-c.o.le,c.o.lv)],
+   ['Defesas',c=>c.o.d],['Erros (total)',c=>c.o.e],['Erros: saque/rec./ataque/lev.',c=>[c.o.se,c.o.re,c.o.ae,c.o.le].join('/')]];
+  return `<div class="mv"><h3>Resumo da equipe</h3><div class="rt"><table><tr><th></th><th>Jogo</th>${ks.map(k=>`<th>Set ${k}</th>`).join('')}</tr>${R.map(([l,f])=>`<tr><td class="l">${l}</td>${C.map((c,i)=>`<td>${i?f(c):'<b>'+f(c)+'</b>'}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
  function mvp(){
   const W={sa:3,sc:.5,se:-3,rp:2,rb:.5,rz:-.7,re:-3.5,ap:3,ac:.5,ae:-3,b:3,d:1,lc:.5,lz:-.5,le:-3,lp:1,lx:-.5};
   const sc=o=>W.sa*o.sa+W.sc*(o.s-o.sa-o.se)+W.se*o.se+W.rp*o.rp+W.rb*o.rb+W.rz*(o.r-o.rp-o.rb-o.re)+W.re*o.re+W.ap*o.ap+W.ac*(o.a-o.ap-o.ae)+W.ae*o.ae+W.b*o.b+W.d*o.d+W.lc*(o.lv-o.le-o.lz)+W.lz*o.lz+W.le*o.le+W.lp*o.lp+W.lx*o.lx;
@@ -110,14 +118,14 @@ function reportHTML(){
    ['Melhor levantamento',o=>(o.lp-o.le)/o.lv,o=>o.lv>=6,o=>'efic. '+pc(o.lp-o.le,o.lv)+' em '+o.lv],
    ['Melhor defesa',o=>o.d,o=>o.d>0,o=>o.d+' defesas']];
   const rows=C.map(([t,k,ok,tx])=>{const q=L.filter(x=>ok(x.o)).map(x=>({x,v:Math.round(k(x.o)*1e6)})).sort((a,b)=>b.v-a.v),c=q.filter(y=>y.v==(q[0]||{}).v).map(y=>y.x);return c.length?`<tr><td class="l">${t}</td><td class="l">${c.map(y=>nm(y.n)).join('<br>')}</td><td class="l">${c.map(y=>tx(y.o)).join('<br>')}</td></tr>`:''}).join('');
-  const top=L.slice(0,5).map((x,i)=>`<tr><td>${i+1}</td><td class="l">${nm(x.n)}</td><td>${f1(x.v)}${x.h?` `:''}</td></tr>`).join('');
+  const top=L.slice(0,5).map((x,i)=>`<tr><td>${i+1}</td><td class="l">${nm(x.n)}</td><td>${f1(x.v)}</td></tr>`).join('');
   return `<div class="mv"><h3>Seleção do MVP</h3><div class="sb" style="font-size:16px">🏆 <b>MVP sugerido: ${nm(L[0].n)}</b> · ${f1(L[0].v)} pontos</div><div class="rt"><table><tr><th>#</th><th>Jogador</th><th>Pontos MVP</th></tr>${top}</table></div><h3>Destaques por fundamento</h3><div class="rt"><table class="dst"><colgroup><col style="width:117.6px"><col style="width:64.7px"><col></colgroup><tr><th>Categoria</th><th>Jogador</th><th>Desempenho</th></tr>${rows}</table></div><p class="mu">Pesos: ace +3 · saque contínuo +0,5 · saque erro −3 · recepção perfeita +2, boa +0,5, zero −0,7, erro −3,5 · ataque ponto +3, contínuo +0,5, erro −3 · bloqueio +3 · defesa +1 · levantamento contínuo +0,5, zero −0,5, erro −3, +1 se gera ponto, −0,5 se o ataque seguinte é erro. Handicap aplicado uma vez no jogo: líbero +5 e levantador +2. Recepção exige mínimo de 10 ações, ataque e levantamento exigem 6. Melhor recepção usa aproveitamento ponderado: perfeita vale 2, boa vale 1 e erro desconta 1, dividido por 2 vezes o total de recepções. Melhor saque: mais aces, depois menos erros e, no empate, mais saques. Em caso de empate total, todos os jogadores empatados aparecem listados.</p></div>`}
  function flow(k){const T=[],a=pts(sets[k].codes,T);if(!a.length)return'';
   const best=[0,0];let prev=-1,cur=0;a.forEach(v=>{cur=v==prev?cur+1:1;prev=v;if(cur>best[v])best[v]=cur});
   const row=v=>`<div class="fr"><b>${v?team:opp}</b><div class="fc">${a.map((x,i)=>{const tm=T.some(z=>z[0]==i&&z[1]==(v?'TN':'TA'));return `<i class="${x==v?(v?'u':'t'):''}${tm?' to':''}">${tm?'T':''}</i>`}).join('')}</div></div>`;
   return `<div class="fl"><h3>Evolução dos pontos · maior sequência: ${team} ${best[1]} · ${opp} ${best[0]}${T.length?' · T = tempo':''}</h3>${row(1)}${row(0)}<div class="fr"><b></b><div class="fc">${(c=>a.map(x=>{c[x]++;return `<s class="${x?'u':'t'}">${c[x]==8||c[x]==16?c[x]:''}</s>`}).join(''))([0,0])}</div></div></div>`}
  const tot=nums.map(n=>{const o=Z();ks.forEach(k=>add(o,sm[k][n]));return [n,o,ks.map(k=>ln[k][n]==null?'':ln[k][n])]});
- return '<div class="bar">'+back+'<button data-x="pbp">📋 Jogada a jogada</button></div>'+head+tbl('Total do jogo',tot,true)+ks.map(k=>tbl(`Set ${k} · ${sets[k].us}×${sets[k].them}`,nums.filter(n=>n in ln[k]||sm[k][n]).map(n=>[n,sm[k][n]||Z(),[]]),false)+flow(k)).join('')+mvp()}
+ return '<div class="bar">'+back+'<button data-x="pbp">📋 Jogada a jogada</button></div>'+head+tbl('Total do jogo',tot,true)+ks.map(k=>tbl(`Set ${k} · ${sets[k].us}×${sets[k].them}`,nums.filter(n=>n in ln[k]||sm[k][n]).map(n=>[n,sm[k][n]||Z(),[]]),false)+flow(k)).join('')+resumo()+mvp()}
 function assignSlots(){const pref={levantador:['T0'],ponteiro:['T1','B1'],central:['T2','B2'],oposto:['B0']},free=['T0','T1','T2','B0','B1','B2'];
  G.court.forEach(p=>{const x=(pref[p.pos]||[]).find(k=>free.includes(k));if(x){p.slot=x;free.splice(free.indexOf(x),1)}});
  G.court.forEach(p=>{if(!p.slot)p.slot=free.shift()});
