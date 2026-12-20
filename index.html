@@ -97,7 +97,7 @@ function reportHTML(){
  const ws=ks.filter(k=>sets[k].us>sets[k].them).length,opp=esc(sets[ks[0]].opp||setup.opp||'Adversário'),team=esc(sets[ks[0]].team||'MBB');
  const head=`<div class="card"><h3>Resultado · ${sets[ks[0]].date||new Date().toLocaleDateString('pt-BR')}</h3><div class="r"><b style="flex:1">${team}</b><b>${ws}</b></div><div class="r"><b style="flex:1">${opp}</b><b>${ks.length-ws}</b></div>${ks.map(k=>`<div class="r"><span>Set ${k}</span><b style="flex:1;text-align:right">${sets[k].us} - ${sets[k].them}</b></div>`).join('')}</div>`;
  function mvp(){
-  const W={sa:4,sc:.5,se:-3,rp:2,rb:.5,rz:-.5,re:-3,ap:3,ac:.5,ae:-3,b:3,d:1,lc:.5,lz:-.5,le:-3,lp:1,lx:-.5};
+  const W={sa:3,sc:.5,se:-3,rp:2,rb:.5,rz:-.7,re:-3,ap:3,ac:.5,ae:-3,b:3,d:1,lc:.5,lz:-.5,le:-3,lp:1,lx:-.5};
   const sc=o=>W.sa*o.sa+W.sc*(o.s-o.sa-o.se)+W.se*o.se+W.rp*o.rp+W.rb*o.rb+W.rz*(o.r-o.rp-o.rb-o.re)+W.re*o.re+W.ap*o.ap+W.ac*(o.a-o.ap-o.ae)+W.ae*o.ae+W.b*o.b+W.d*o.d+W.lc*(o.lv-o.le-o.lz)+W.lz*o.lz+W.le*o.le+W.lp*o.lp+W.lx*o.lx;
   const nm=n=>n+' '+esc((info[n]||{}).name||''),f1=v=>v.toFixed(1).replace('.',',');
   const L=tot.map(([n,o])=>({n,o,v:sc(o)})).sort((x,y)=>y.v-x.v);
